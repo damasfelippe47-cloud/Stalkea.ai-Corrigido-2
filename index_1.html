@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stalkea.ai — O que seu cônjuge faz no Instagram?</title>
+  <meta name="description" content="Descubra o que seu cônjuge faz no Instagram de forma 100% anônima.">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #07090a;
+      color: #f3f4f6;
+      min-height: 100vh;
+    }
+
+    /* ===== PÁGINA 1: HOME ===== */
+    #page-home {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    #page-checkout { display: none; padding: 24px 16px 48px; }
+
+    .container { width: 100%; max-width: 480px; margin: 0 auto; }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #4a37b6, #ab58f4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .logo span { -webkit-text-fill-color: #f3f4f6; }
+
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      padding: 28px 24px;
+    }
+
+    .headline {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+      text-align: center;
+    }
+    .headline em { color: #ab58f4; font-style: normal; }
+
+    .subtitle {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 15px;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .input-at {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6b7280;
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .input-wrap input {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 15px 16px 15px 32px;
+      font-size: 16px;
+      color: #f3f4f6;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-wrap input::placeholder { color: #4b5563; }
+    .input-wrap input:focus { border-color: rgba(171,88,244,0.6); }
+    .input-wrap input.error { border-color: rgba(239,68,68,0.6); }
+
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, #4a37b6, #ab58f4);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      padding: 17px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s, transform 0.1s;
+      text-decoration: none;
+      margin-bottom: 16px;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: scale(0.98); }
+
+    .badges {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .stats {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .stats strong {
+      background: linear-gradient(135deg, #4a37b6, #ab58f4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+    }
+
+    /* ===== LOADING OVERLAY ===== */
+    #loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #07090a;
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    #loading-overlay.show { display: flex; }
+
+    .loading-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      padding: 32px 24px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .avatar-big {
+      width: 76px; height: 76px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4a37b6, #ab58f4);
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .avatar-big::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+    .progress-wrap {
+      background: rgba(255,255,255,0.08);
+      border-radius: 100px;
+      height: 6px;
+      overflow: hidden;
+      margin: 16px 0 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4a37b6, #ab58f4);
+      border-radius: 100px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .loading-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+      text-align: left;
+    }
+    .lstep {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #6b7280;
+      transition: color 0.3s;
+    }
+    .lstep.done { color: #d1d5db; }
+    .lstep-dot {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.3s;
+    }
+    .lstep.done .lstep-dot {
+      background: rgba(74,55,182,0.3);
+      border-color: rgba(171,88,244,0.5);
+    }
+
+    /* ===== CHECKOUT ===== */
+    .top-logo {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .badge-top {
+      background: rgba(171,88,244,0.15);
+      border: 1px solid rgba(171,88,244,0.4);
+      border-radius: 100px;
+      color: #d19ef8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+
+    .profile-teaser {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .p-avatar {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4a37b6, #ab58f4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+      filter: blur(4px);
+    }
+    .p-name { color: #f3f4f6; font-size: 14px; font-weight: 600; filter: blur(5px); user-select: none; }
+    .p-sub { color: #9ca3af; font-size: 12px; margin-top: 2px; filter: blur(4px); user-select: none; }
+    .lock-pill {
+      margin-left: auto;
+      background: rgba(206,12,22,0.15);
+      border: 1px solid rgba(206,12,22,0.3);
+      border-radius: 8px;
+      padding: 4px 10px;
+      color: #f87171;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .timer-wrap { text-align: center; margin-bottom: 16px; }
+    .timer-lbl { color: #9ca3af; font-size: 12px; margin-bottom: 8px; }
+    .timer-row { display: flex; justify-content: center; align-items: flex-start; gap: 8px; }
+    .tunit { text-align: center; }
+    .tnum {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: #f3f4f6;
+      font-size: 22px;
+      font-weight: 700;
+      min-width: 50px;
+      display: block;
+      font-variant-numeric: tabular-nums;
+    }
+    .tsub { color: #6b7280; font-size: 10px; margin-top: 3px; }
+    .tsep { color: #6b7280; font-size: 22px; font-weight: 700; padding-top: 8px; }
+
+    .urgency {
+      background: rgba(206,12,22,0.1);
+      border: 1px solid rgba(206,12,22,0.25);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .dot-red {
+      width: 8px; height: 8px;
+      background: #ef4444;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+      flex-shrink: 0;
+    }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+    .urgency p { color: #fca5a5; font-size: 13px; }
+    .urgency p strong { color: #f87171; }
+
+    .plan-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .plan-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+    .plan-name { color: #f3f4f6; font-size: 16px; font-weight: 700; }
+    .plan-desc { color: #9ca3af; font-size: 12px; margin-top: 2px; }
+    .best-pill {
+      background: linear-gradient(135deg, #4a37b6, #ab58f4);
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 100px;
+    }
+
+    .price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+    .p-old { color: #6b7280; font-size: 14px; text-decoration: line-through; }
+    .p-new { color: #f3f4f6; font-size: 34px; font-weight: 800; letter-spacing: -1px; }
+    .p-off {
+      background: rgba(34,197,94,0.12);
+      border: 1px solid rgba(34,197,94,0.25);
+      color: #22c55e;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 100px;
+    }
+    .p-note { color: #6b7280; font-size: 12px; margin-bottom: 16px; }
+
+    .divider { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 14px 0; }
+
+    .feats { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .feats li { display: flex; align-items: center; gap: 10px; color: #d1d5db; font-size: 14px; }
+    .fcheck {
+      width: 20px; height: 20px;
+      background: rgba(74,55,182,0.2);
+      border: 1px solid rgba(171,88,244,0.4);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .social-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .avas { display: flex; }
+    .ava {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 2px solid #07090a;
+      margin-left: -8px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      color: white;
+    }
+    .ava:first-child { margin-left: 0; }
+    .social-txt { color: #9ca3af; font-size: 13px; }
+    .social-txt strong { color: #f3f4f6; }
+
+    .cta-big {
+      width: 100%;
+      background: linear-gradient(135deg, #4a37b6, #ab58f4);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      margin-bottom: 10px;
+      transition: opacity 0.2s;
+    }
+    .cta-big:hover { opacity: 0.9; }
+
+    .cta-note { text-align: center; color: #6b7280; font-size: 12px; margin-bottom: 16px; }
+
+    .guarantee {
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px; color: #6b7280; font-size: 12px; margin-bottom: 20px;
+    }
+
+    .sec-badges { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
+    .sec-item { display: flex; align-items: center; gap: 5px; color: #6b7280; font-size: 11px; }
+
+    .reviews { display: flex; flex-direction: column; gap: 12px; }
+    .review {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .rv-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .rv-ava {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: white; flex-shrink: 0;
+    }
+    .rv-name { font-size: 13px; font-weight: 600; color: #f3f4f6; }
+    .rv-stars { color: #fbbf24; font-size: 11px; }
+    .rv-text { font-size: 13px; color: #9ca3af; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+<!-- ===== PÁGINA HOME ===== -->
+<div id="page-home">
+  <div class="container">
+    <div class="card">
+      <div style="display:flex;justify-content:center;margin-bottom:22px;">
+        <div class="logo">stalkea<span>.ai</span></div>
+      </div>
+
+      <h1 class="headline">O que seu <em>cônjuge</em><br>faz no Instagram?</h1>
+      <p class="subtitle">Digite o @ dele e descubra tudo — 100% anônimo, sem senha.</p>
+
+      <div class="input-wrap">
+        <span class="input-at">@</span>
+        <input type="text" id="usernameInput" placeholder="ex: joao.silva"
+          autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+      </div>
+
+      <button class="btn" onclick="iniciar()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0"/>
+          <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+        </svg>
+        Espionar Agora
+      </button>
+
+      <div class="badges">
+        <div class="badge">🔒 100% Anônimo</div>
+        <div class="badge">🔑 Sem Senha</div>
+        <div class="badge">✓ Teste Grátis</div>
+      </div>
+    </div>
+    <div class="stats"><strong>+81.455</strong> perfis analisados hoje</div>
+  </div>
+</div>
+
+<!-- ===== LOADING ===== -->
+<div id="loading-overlay">
+  <div class="loading-card">
+    <div class="avatar-big" id="lAvatar">?</div>
+    <div style="font-size:18px;font-weight:700;color:#f3f4f6;" id="lName">@usuario</div>
+    <div style="font-size:13px;color:#6b7280;margin-top:4px;">Analisando perfil...</div>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="lBar"></div>
+    </div>
+    <div style="font-size:13px;color:#9ca3af;" id="lStatus">Conectando...</div>
+    <div class="loading-steps">
+      <div class="lstep" id="ls1"><div class="lstep-dot"><div style="width:6px;height:6px;border-radius:50%;background:#4b5563;"></div></div>Localizando perfil</div>
+      <div class="lstep" id="ls2"><div class="lstep-dot"><div style="width:6px;height:6px;border-radius:50%;background:#4b5563;"></div></div>Coletando seguidores</div>
+      <div class="lstep" id="ls3"><div class="lstep-dot"><div style="width:6px;height:6px;border-radius:50%;background:#4b5563;"></div></div>Verificando atividade</div>
+      <div class="lstep" id="ls4"><div class="lstep-dot"><div style="width:6px;height:6px;border-radius:50%;background:#4b5563;"></div></div>Gerando relatório</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHECKOUT ===== -->
+<div id="page-checkout">
+  <div class="container">
+    <div class="top-logo"><div class="logo">stalkea<span>.ai</span></div></div>
+
+    <div style="text-align:center;margin-bottom:18px;">
+      <div class="badge-top">🔒 Acesso Bloqueado</div>
+      <h2 class="headline">Desbloqueie o perfil<br>que você estava <em>vendo</em></h2>
+      <p class="subtitle">Acesse fotos, seguidores e muito mais — 100% anônimo.</p>
+    </div>
+
+    <div class="profile-teaser">
+      <div class="p-avatar" id="cAvatar">?</div>
+      <div>
+        <div class="p-name" id="cName">@usuario_oculto</div>
+        <div class="p-sub">perfil bloqueado</div>
+      </div>
+      <div class="lock-pill">🔒 Bloqueado</div>
+    </div>
+
+    <div class="timer-wrap">
+      <div class="timer-lbl">Oferta expira em:</div>
+      <div class="timer-row">
+        <div class="tunit"><span class="tnum" id="tMin">14</span><div class="tsub">min</div></div>
+        <div class="tsep">:</div>
+        <div class="tunit"><span class="tnum" id="tSec">59</span><div class="tsub">seg</div></div>
+      </div>
+    </div>
+
+    <div class="urgency">
+      <div class="dot-red"></div>
+      <p><strong id="viewers">47 pessoas</strong> vendo este perfil agora</p>
+    </div>
+
+    <div class="plan-card">
+      <div class="plan-top">
+        <div>
+          <div class="plan-name">Acesso Vitalício</div>
+          <div class="plan-desc">Pague uma vez, use para sempre</div>
+        </div>
+        <div class="best-pill">Melhor oferta</div>
+      </div>
+      <div class="price-row">
+        <span class="p-old">R$ 97,00</span>
+        <span class="p-new">R$ 37,00</span>
+        <span class="p-off">62% OFF</span>
+      </div>
+      <div class="p-note">Pagamento único · Sem mensalidade · Sem renovação</div>
+      <hr class="divider">
+      <ul class="feats">
+        <li><div class="fcheck"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="#ab58f4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Acesso completo ao perfil</li>
+        <li><div class="fcheck"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="#ab58f4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Ver seguidores e quem ele segue</li>
+        <li><div class="fcheck"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="#ab58f4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Pesquisas ilimitadas</li>
+        <li><div class="fcheck"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="#ab58f4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>100% anônimo — sem rastros</li>
+        <li><div class="fcheck"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="#ab58f4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Acesso imediato após pagamento</li>
+        <li><div class="fcheck"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="#ab58f4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Garantia de 7 dias</li>
+      </ul>
+    </div>
+
+    <div class="social-row">
+      <div class="avas">
+        <div class="ava" style="background:#4a37b6;">A</div>
+        <div class="ava" style="background:#ab58f4;">M</div>
+        <div class="ava" style="background:#7c3aed;">J</div>
+        <div class="ava" style="background:#6d28d9;">R</div>
+        <div class="ava" style="background:#5b21b6;">C</div>
+      </div>
+      <div class="social-txt"><strong>+12.840 pessoas</strong> desbloquearam hoje</div>
+    </div>
+
+    <a href="https://pay.checkoutpixes.com/checkout/cmnqo6jfx034a1rp1amjkaicl?offer=K69TU6W" class="cta-big">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      Desbloquear agora — R$ 37
+    </a>
+
+    <div class="cta-note">Pix · Cartão de crédito · Boleto</div>
+
+    <div class="guarantee">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Garantia incondicional de 7 dias · Compra 100% segura
+    </div>
+
+    <div class="sec-badges">
+      <div class="sec-item">🔒 SSL Seguro</div>
+      <div class="sec-item">💳 Pix · Cartão · Boleto</div>
+      <div class="sec-item">🛡️ Garantia 7 dias</div>
+    </div>
+
+    <div class="reviews">
+      <div class="review">
+        <div class="rv-head">
+          <div class="rv-ava" style="background:#4a37b6;">A</div>
+          <div><div class="rv-name">Ana Paula</div><div class="rv-stars">★★★★★</div></div>
+        </div>
+        <div class="rv-text">"Descobri tudo que precisava em menos de 2 minutos. Valeu muito!"</div>
+      </div>
+      <div class="review">
+        <div class="rv-head">
+          <div class="rv-ava" style="background:#7c3aed;">M</div>
+          <div><div class="rv-name">Marcos R.</div><div class="rv-stars">★★★★★</div></div>
+        </div>
+        <div class="rv-text">"Simples, rápido e funcionou perfeitamente. Super recomendo."</div>
+      </div>
+      <div class="review">
+        <div class="rv-head">
+          <div class="rv-ava" style="background:#6d28d9;">C</div>
+          <div><div class="rv-name">Carla S.</div><div class="rv-stars">★★★★★</div></div>
+        </div>
+        <div class="rv-text">"Fiz a pesquisa e fiquei chocada com o que encontrei. Anônimo mesmo!"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CHECKOUT_URL = 'https://pay.checkoutpixes.com/checkout/cmnqo6jfx034a1rp1amjkaicl?offer=K69TU6W';
+
+  function iniciar() {
+    const input = document.getElementById('usernameInput');
+    const username = input.value.replace('@','').trim();
+    if (!username) {
+      input.classList.add('error');
+      input.placeholder = 'Digite um usuário primeiro!';
+      setTimeout(() => { input.classList.remove('error'); input.placeholder = 'ex: joao.silva'; }, 2000);
+      return;
+    }
+
+    // Mostra loading
+    document.getElementById('lAvatar').textContent = username[0].toUpperCase();
+    document.getElementById('lName').textContent = '@' + username;
+    document.getElementById('loading-overlay').classList.add('show');
+
+    const steps = [
+      { id:'ls1', msg:'Localizando perfil...', p:20, t:600 },
+      { id:'ls2', msg:'Coletando seguidores...', p:48, t:1500 },
+      { id:'ls3', msg:'Verificando atividade...', p:75, t:2600 },
+      { id:'ls4', msg:'Gerando relatório...', p:95, t:3600 },
+    ];
+
+    steps.forEach(s => {
+      setTimeout(() => {
+        document.getElementById('lBar').style.width = s.p + '%';
+        document.getElementById('lStatus').textContent = s.msg;
+        const el = document.getElementById(s.id);
+        el.classList.add('done');
+        el.querySelector('.lstep-dot').innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="#ab58f4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      }, s.t);
+    });
+
+    setTimeout(() => {
+      document.getElementById('lBar').style.width = '100%';
+      document.getElementById('lStatus').textContent = 'Relatório pronto!';
+      setTimeout(() => showCheckout(username), 700);
+    }, 4400);
+  }
+
+  function showCheckout(username) {
+    document.getElementById('loading-overlay').classList.remove('show');
+    document.getElementById('page-home').style.display = 'none';
+    const co = document.getElementById('page-checkout');
+    co.style.display = 'block';
+    window.scrollTo(0,0);
+
+    document.getElementById('cAvatar').textContent = username[0].toUpperCase();
+    document.getElementById('cName').textContent = '@' + username;
+
+    startTimer();
+    setInterval(() => {
+      const n = Math.floor(Math.random() * 20) + 38;
+      document.getElementById('viewers').textContent = n + ' pessoas';
+    }, 9000);
+  }
+
+  function startTimer() {
+    let s = 14 * 60 + 59;
+    function tick() {
+      if (s < 0) s = 14 * 60 + 59;
+      document.getElementById('tMin').textContent = String(Math.floor(s/60)).padStart(2,'0');
+      document.getElementById('tSec').textContent = String(s%60).padStart(2,'0');
+      s--;
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  document.getElementById('usernameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') iniciar();
+  });
+</script>
+</body>
+</html>
